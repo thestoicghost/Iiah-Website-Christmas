@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>December, With You — Iiah</title>
+  <meta name="theme-color" content="#7b0f2e"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<button id="fixedMoodBtn" type="button"
+  style="
+    position:fixed; left:16px; bottom:16px; z-index:2147483647;
+    padding:14px 16px; border-radius:999px; border:0;
+    font-weight:900; font-size:14px; cursor:pointer;
+    background:rgba(255,255,255,.95);
+    color:rgba(177,15,46,.98);
+    box-shadow:0 18px 48px rgba(0,0,0,.28);
+  ">
+  When you need me
+</button>
+  <div class="bgDecor" aria-hidden="true">
+    <div class="bgGlow"></div>
+    <div class="bgSnow"></div>
+    <div class="bgLights"></div>
+    <div class="bgGifts"></div>
+  </div>
+  <!-- FX LAYER (snow + lights) -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">✦</div>
+      <div class="brandText">
+        <div class="title">December, With You</div>
+        <div class="date">December 25, 2025</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="chip" data-go="home" type="button">Home</button>
+      <button class="chip" data-go="letter" type="button">Our Love</button>
+      <button class="chip" data-go="newyear" type="button">New Year</button>
+      <button class="chip" data-go="resolutions" type="button">Resolutions</button>
+      <button class="chip" data-go="capsule" type="button">Time Capsule</button>
+      <button class="chip" data-go="game" type="button">Game</button>
+      <button class="chip" data-go="music" type="button">Music</button>
+      <button class="chip" data-go="baddies" type="button">Baddies</button>
+      <button class="chip" data-go="secret" type="button">Secret</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+
+    <!-- HOME -->
+    /Users/iiahjames
+
+    <!-- LETTER -->
+    <section class="page" id="letter" aria-hidden="true">
+      <div class="cardFrame">
+        <div class="cardTop">
+          <div>
+            <p class="kicker">Our Love Letter</p>
+            <h2 class="loveTitle">You’re my person.</h2>
+            <p class="muted">
+              The kind of person that makes “home” feel like a real place.
+            </p>
+          </div>
+
+          <div class="cardTopCtas">
+            <button class="btn secondary" data-go="home" type="button">Back Home</button>
+            <button class="btn primary" id="flipCard" type="button">Open The Card</button>
+            <button class="btn ghost" id="printCard" type="button">Print</button>
+          </div>
+        </div>
+
+        <div class="card3d" id="card3d" role="group" aria-label="3D Love Card">
+          <div class="card3dInner" id="card3dInner">
+            <div class="cardFace front">
+              <div class="foil">Merry Christmas</div>
+              <div class="frontBig">Iiah</div>
+              <div class="frontLine">my favorite gift</div>
+              <div class="seal" aria-hidden="true"></div>
+              <div class="sigSmall">— Lawrence</div>
+            </div>
+
+            <div class="cardFace inside">
+              <div class="paper">
+                <h3>To my love,</h3>
+                <p>
+                  I love you because you’re kind in a way that’s rare. Not loud kindness. Real kindness.
+                  The kind that shows up when nobody’s watching.
+                </p>
+                <p>
+                  I love how you nurture. How you remember little details. How you care with intention.
+                  I love your intelligence, and that growing mind of yours that keeps evolving.
+                </p>
+                <p class="bigLine">
+                  You are not a moment to me. You are a future.
+                </p>
+                <p>
+                  I’m grateful you’re beside me while we build. While we learn. While we become.
+                  I choose you, on purpose, and I keep choosing you.
+                </p>
+                <p class="sign">Forever yours,<br/><strong>Lawrence</strong></p>
+
+                <div class="insideCtas">
+                  <button class="btn secondary" id="closeCard" type="button">Close</button>
+                  <button class="btn primary" data-go="capsule" type="button">Open Time Capsule Vault</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="hint">
+          Tip: the card is real 3D. Rotate your trackpad/mouse a little. (Yes, you’re welcome.)
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW YEAR -->
+    <section class="page" id="newyear" aria-hidden="true">
+      <div class="card">
+        <p class="kicker">New Year</p>
+        <h2 class="loveTitle">Counting down to 2026</h2>
+        <p class="muted">From right now (Dec 25, 2025) to Jan 1, 2026. No “wrong year” nonsense.</p>
+
+        <div class="countdownBox">
+          <div class="countdown" id="nyCountdown">Loading…</div>
+          <div class="countdownSub">Until midnight.</div>
+        </div>
+
+        <div class="ctaRow">
+          <button class="btn primary" id="celebrateNY" type="button">Celebrate</button>
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+          <button class="btn ghost" data-go="resolutions" type="button">Go to Resolutions</button>
+        </div>
+
+        <div class="nyNote" id="nyNote" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- RESOLUTIONS -->
+    <section class="page" id="resolutions" aria-hidden="true">
+      <div class="card">
+        <p class="kicker">2026</p>
+        <h2 class="loveTitle">Your New Year Resolutions</h2>
+        <p class="muted">Pick 3. Track them all year. And yes, there’s motivation that doesn’t sound like a fake guru.</p>
+
+        <div class="grid2">
+          <div class="box">
+            <div class="boxTitle">Set your 3</div>
+            <label class="field">
+              <span>Resolution 1</span>
+              <input id="r1" placeholder="Example: Be consistent with me-time"/>
+            </label>
+            <label class="field">
+              <span>Resolution 2</span>
+              <input id="r2" placeholder="Example: Protect my peace"/>
+            </label>
+            <label class="field">
+              <span>Resolution 3</span>
+              <input id="r3" placeholder="Example: Grow my mind every day"/>
+            </label>
+
+            <div class="ctaRow">
+              <button class="btn primary" id="saveRes" type="button">Save</button>
+              <button class="btn secondary" id="markToday" type="button">Mark Today</button>
+              <button class="btn ghost" data-go="home" type="button">Back Home</button>
+            </div>
+
+            <div class="todayChecks" id="todayChecks"></div>
+            <div class="smallMuted" id="resSavedMsg"></div>
+          </div>
+
+          <div class="box">
+            <div class="boxTitle">Motivation</div>
+            <div class="motivation" id="motivationText">Tap for a little truth.</div>
+            <div class="ctaRow">
+              <button class="btn secondary" id="motivationTap" type="button">Tap</button>
+              <button class="btn ghost" id="motivationPin" type="button">Pin This</button>
+            </div>
+            <div class="smallMuted" id="motivationPinned"></div>
+
+            <div class="boxTitle" style="margin-top:16px;">Tracking Map</div>
+            <div class="mapLegend">
+              <span>Less</span>
+              <span class="sw s0"></span><span class="sw s1"></span><span class="sw s2"></span><span class="sw s3"></span>
+              <span>More</span>
+            </div>
+            <div class="map" id="resMap" aria-label="Resolution tracking map"></div>
+            <div class="smallMuted">Each square is a day in 2026. Darker = more completed that day.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIME CAPSULE VAULT -->
+    <section class="page" id="capsule" aria-hidden="true">
+      <div class="card">
+        <p class="kicker">Vault</p>
+        <h2 class="loveTitle">Time Capsule Vault</h2>
+        <p class="muted">
+          Three locked gifts that open only when the day arrives:
+          Valentine’s Day, your birthday (02/16), and next Christmas.
+        </p>
+
+        <div class="capsGrid" id="capsGrid"></div>
+
+        <div class="ctaRow">
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+          <button class="btn ghost" data-go="letter" type="button">Back to Letter</button>
+          <button class="btn primary" data-go="secret" type="button">Secret Letter</button>
+        </div>
+
+        <div class="capsOpenArea" id="capsOpenArea" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- GAME -->
+    <section class="page" id="game" aria-hidden="true">
+      <div class="card">
+        <p class="kicker">Mini Game</p>
+        <h2 class="loveTitle">Pop The Love</h2>
+        <p class="muted">Tap/click hearts to pop them. Build combos. Make it rain affection.</p>
+
+        <div class="gameShell">
+          <canvas id="gameCanvas"></canvas>
+          <div class="hud">
+            <div><strong>Score</strong> <span id="gScore">0</span></div>
+            <div><strong>Combo</strong> <span id="gCombo">x1</span></div>
+            <div><strong>Time</strong> <span id="gTime">45</span>s</div>
+          </div>
+        </div>
+
+        <div class="ctaRow">
+          <button class="btn primary" id="gStart" type="button">Start</button>
+          <button class="btn secondary" id="gPause" type="button">Pause</button>
+          <button class="btn ghost" id="gReset" type="button">Reset</button>
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+        </div>
+
+        <div class="smallMuted" id="gNote"></div>
+      </div>
+    </section>
+
+    <!-- MUSIC -->
+    <section class="page" id="music" aria-hidden="true">
+  <div class="card" style="padding:58px 18px;">
+    <p class="kicker">R&B Lounge</p>
+    <h2 class="loveTitle">90s & 2000s… for us</h2>
+    <p class="muted">
+      Pick a streaming playlist (Spotify/Apple Music embed) or drop in your own audio file.
+      Clean, legit, no sketchy stuff.
+    </p>
+
+    <div class="musicWrap">
+      <div class="musicTop">
+        <audio id="musicPlayer" controls preload="auto"></audio>
+        <div class="musicBtns">
+          <button class="btn primary" type="button" data-music="play">Play</button>
+          <button class="btn secondary" type="button" data-music="pause">Pause</button>
+          <button class="btn secondary" type="button" data-music="stop">Stop</button>
+        </div>
+
+        <div class="fileRow">
+          <label class="fileLabel" for="musicFile">Upload a song (mp3/m4a/wav):</label>
+          <input id="musicFile" type="file" accept="audio/*" />
+          <p class="muted" style="margin-top:10px;">
+            <strong>Now:</strong> <span id="musicNow">Nothing yet</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="embedGrid">
+        <div class="embedCard">
+          <div class="embedHdr">
+            <span class="pill">Spotify</span>
+            <span class="muted">Replace the playlist ID in the iframe URL.</span>
+          </div>
+          <iframe
+            class="embedFrame"
+            style="border-radius:18px"
+            src="https://open.spotify.com/embed/playlist/37i9dQZF1DX50QitC6Oqtn?utm_source=generator"
+            width="100%" height="152"
+            frameborder="0"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"></iframe>
+        </div>
+
+        <div class="embedCard">
+          <div class="embedHdr">
+            <span class="pill">Apple Music</span>
+            <span class="muted">Paste your Apple “Copy Embed Code” iframe here.</span>
+          </div>
+
+          <!-- Replace this iframe with your Apple Music embed (Music web: Share → Copy Embed Code) -->
+          <iframe
+            class="embedFrame"
+            allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+            frameborder="0"
+            height="175"
+            style="width:100%;max-width:100%;overflow:hidden;border-radius:18px;"
+            sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation"
+            src="https://embed.music.apple.com/us/playlist/essentials/pl.7d1d2f5f7a9b4b3db0f7c8c1d2e3f4a5"></iframe>
+
+          <p class="muted" style="margin-top:10px;">
+            Apple embed opens/plays via Apple Music web context. Full “Apple Music player inside your site”
+            requires MusicKit + tokens (not a static-page trick).
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta" style="margin-top:18px;">
+      <button class="btn secondary" data-go="home" type="button">Back</button>
+              <button class="btn secondary" data-go="voice" type="button">Voice Note Booth</button>
+</div>
+  </div>
+</section>
+
+    <!-- BADDIES -->
+    <section class="page" id="baddies" aria-hidden="true">
+      <div class="card">
+        <p class="kicker">Baddies Night</p>
+        <h2 class="loveTitle">Zeus, but make it classy</h2>
+        <p class="muted">
+          Real talk: embedding Zeus inside this page usually fails due to security settings.
+          So this is the clean “one-click” lounge. Opens in a new tab.
+        </p>
+
+        <div class="linkGrid">
+          <a class="linkCard" href="https://www.thezeusnetwork.com/" target="_blank" rel="noopener noreferrer">
+            <div class="lcTop">Zeus Network</div>
+            <div class="lcSub">Home / Browse / Subscribe</div>
+          </a>
+
+          <a class="linkCard" href="https://www.thezeusnetwork.com/baddies-east" target="_blank" rel="noopener noreferrer">
+            <div class="lcTop">Baddies East</div>
+            <div class="lcSub">Official page</div>
+          </a>
+
+          <a class="linkCard" href="https://www.thezeusnetwork.com/baddies-west" target="_blank" rel="noopener noreferrer">
+            <div class="lcTop">Baddies West</div>
+            <div class="lcSub">Official page</div>
+          </a>
+
+          <a class="linkCard" href="https://www.thezeusnetwork.com/baddies-midwest" target="_blank" rel="noopener noreferrer">
+            <div class="lcTop">Baddies Midwest</div>
+            <div class="lcSub">Official page</div>
+          </a>
+        </div>
+
+        <div class="ctaRow">
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+          <button class="btn primary" data-go="music" type="button">Play Music While You Watch</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECRET -->
+    <section class="page" id="secret" aria-hidden="true">
+      <div class="card">
+        <p class="kicker">Private</p>
+        <h2 class="loveTitle">Secret Letter</h2>
+        <p class="muted" id="secretHint">Enter the passcode to unlock.</p>
+
+        <div class="passRow" id="passRow">
+          <input id="passcode" type="password" inputmode="text" autocomplete="off" placeholder="Passcode" />
+          <button class="btn primary" id="unlockBtn" type="button">Unlock</button>
+        </div>
+
+        <div class="envelope" id="secretLetter" style="display:none;">
+          <div class="envTop">
+            <span>To: Iiah</span><span class="sealMini" aria-hidden="true"></span><span>From: Lawrence</span>
+          </div>
+          <div class="paper">
+            <p class="bigLine">You’re safe with me.</p>
+            <p>
+              Loved on purpose. Chosen on purpose. Not as a phase. Not as a convenience.
+              As the woman I’m proud to stand beside.
+            </p>
+            <p>
+              Your softness is strength. Your heart is rare. Your mind is beautiful.
+              I want to build with you, laugh with you, protect your peace, and keep loving you better.
+            </p>
+            <p class="sign">— Lawrence</p>
+          </div>
+        </div>
+
+        <div class="ctaRow">
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+          <button class="btn ghost" id="lockBtn" type="button">Lock Again</button>
+        </div>
+
+        <div class="smallMuted">Default passcode: <strong>Iiah1225</strong> (you can change it in app.js)</div>
+      </div>
+    </section>
+
+  
+<section class="page" id="voice" aria-hidden="true">
+  <div class="card" style="padding:58px 18px;">
+    <p class="kicker">Voice Note Booth</p>
+    <h2 class="loveTitle">A message for Future You</h2>
+
+    <p class="muted">
+      Press record and leave a 10-second note for Future Her (or Future Us).
+      <strong>RestoredMinds will be successful.</strong>
+    </p>
+
+    <div class="voiceGrid">
+      <div class="voicePanel">
+        <div class="voiceTop">
+          <div class="voiceMeter">
+            <span class="dot" id="vnDot" aria-hidden="true"></span>
+            <div class="voiceTimer">
+              <span class="label">Time</span>
+              <span class="time" id="vnTime">00:10</span>
+            </div>
+          </div>
+
+          <div class="voiceBtns">
+            <button class="btn primary" id="vnRecord" type="button">Record (10s)</button>
+            <button class="btn secondary" id="vnStop" type="button" disabled>Stop</button>
+            <button class="btn secondary" id="vnSave" type="button" disabled>Save</button>
+          </div>
+
+          <div class="voicePlayback">
+            <p class="muted" style="margin:10px 0 8px;"><strong>Preview:</strong></p>
+            <audio id="vnPlayer" controls></audio>
+            <p class="muted" id="vnStatus" style="margin-top:10px;">
+              Tip: Safari/Chrome will ask for microphone permission. Allow it.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="voicePanel">
+        <div class="voiceSavedHdr">
+          <h3 class="savedTitle">Saved Notes</h3>
+          <p class="muted">These are stored locally on this device.</p>
+        </div>
+
+        <div id="vnList" class="voiceList"></div>
+      </div>
+    </div>
+
+    <div class="cta" style="margin-top:18px;">
+      <button class="btn secondary" data-go="home" type="button">Back</button>
+    </div>
+  </div>
+</section>
+</main>
+
+  <footer class="foot">
+    <div>Made for Iiah. Not the internet.</div>
+    <div class="dim">Tip: use the top nav chips if you want to jump around fast.</div>
+  </footer>
+
+<div class="rmModal" id="rmModal" aria-hidden="true">
+  <div class="rmModalCard" role="dialog" aria-modal="true" aria-label="RestoredMinds message">
+    <div class="rmModalTop">
+      <div class="rmBadge">Truth</div>
+      <button class="rmClose" id="rmClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <h3 class="rmTitle">Start it.</h3>
+    <p class="rmLine"><strong>RestoredMinds will be successful.</strong></p>
+    <p class="rmLine">You’re not waiting for permission. You’re building momentum.</p>
+    <div class="rmActions">
+      <button class="btn primary" id="rmOk" type="button">Okay. Let’s go.</button>
+    </div>
+  </div>
+</div>
+
+<div class="moodModal" id="moodModal" aria-hidden="true">
+  <div class="moodCard" role="dialog" aria-modal="true" aria-label="When you need me">
+    <div class="moodTop">
+      <div class="moodBadge">When you need me</div>
+      <button class="moodClose" id="moodClose" type="button" aria-label="Close">✕</button>
+    </div>
+
+    <div class="moodBody">
+      <div class="moodLeft">
+        <h3 class="moodTitle">Pick a mood</h3>
+        <div class="moodGrid" id="moodGrid"></div>
+
+        <div class="moodQuick">
+          <div class="moodQuickRow">
+            <div>
+              <div class="moodQuickLabel">Memory Star</div>
+              <div class="moodQuickSub">One sentence today. Stored on this device.</div>
+            </div>
+            <button class="btn primary" id="starSaveBtn" type="button">Save Star</button>
+          </div>
+          <textarea id="starText" class="moodText" rows="3" placeholder="Today I’m grateful for…"></textarea>
+          <div class="moodMini" id="starMeta"></div>
+        </div>
+      </div>
+
+      <div class="moodRight">
+        <div class="moodRoom" id="moodRoom">
+          <div class="moodRoomHead">
+            <h3 class="moodRoomTitle" id="roomTitle">Choose a mood.</h3>
+            <div class="moodMini" id="roomMini"></div>
+          </div>
+
+          <div class="moodSection">
+            <div class="moodSectionTitle">10-second voice prompt</div>
+            <div class="moodSectionText" id="roomVoice"></div>
+            <div class="moodBtns">
+              <button class="btn secondary" data-go="voice" type="button">Go to Voice Note Booth</button>
+            </div>
+          </div>
+
+          <div class="moodSection">
+            <div class="moodSectionTitle">Tiny action</div>
+            <div class="moodSectionText" id="roomAction"></div>
+          </div>
+
+          <div class="moodSection">
+            <div class="moodSectionTitle">Proof</div>
+            <div class="proofGrid" id="proofGrid"></div>
+          </div>
+
+          <div class="moodSection">
+            <div class="moodSectionTitle">Emergency Love Drop</div>
+            <div class="moodSectionText">Tap this if you need love right now. It’s logged. Because receipts matter.</div>
+            <div class="moodBtns">
+              <button class="btn primary" id="loveDropBtn" type="button">Drop a love note</button>
+              <button class="btn secondary" id="loveDropHistoryBtn" type="button">History</button>
+            </div>
+            <div class="loveDrop" id="loveDrop"></div>
+            <div class="loveHistory" id="loveHistory"></div>
+          </div>
+
+          <div class="moodBtns" style="justify-content:flex-end; margin-top:12px;">
+            <button class="btn secondary" id="moodBackHome" type="button" data-go="home">Back Home</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* MOOD_FORCE_BRIDGE_V1 */
+(() => {
+  const byId = (id) => document.getElementById(id);
+
+  function openMood(){
+    const m = byId('moodModal');
+    if (!m) return;
+    m.classList.add('open');
+    m.setAttribute('aria-hidden','false');
+  }
+
+  function closeMood(){
+    const m = byId('moodModal');
+    if (!m) return;
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden','true');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = byId('fixedMoodBtn');
+    const close = byId('moodClose');
+    const modal = byId('moodModal');
+
+    if (btn) btn.addEventListener('click', openMood);
+    if (close) close.addEventListener('click', closeMood);
+
+    // click outside card closes
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeMood();
+      });
+    }
+
+    // ESC closes
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMood();
+    });
+  });
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>December 25, 2025 • For Iiah</title>
+  <link rel="stylesheet" href="styles.css" />
+    <script defer src="app.js"></script>
+</head>
+<body>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">🎁</div>
+      <div class="name">
+        <div class="title">December, With You</div>
+        <div class="date">Thursday • December 25, 2025</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="chip" data-go="home" type="button">Home</button>
+      <button class="chip" data-go="letter" type="button">Our Love</button>
+      <button class="chip" data-go="newyear" type="button">New Year</button>
+      <button class="chip" data-go="resolutions" type="button">2026 Resolutions</button>
+      <button class="chip" data-go="capsule" type="button">Time Capsule</button>
+      <button class="chip" data-go="game" type="button">Game</button>
+      <button class="chip" data-go="music" type="button">Music</button>
+      <button class="chip" data-go="baddies" type="button">Baddies</button>
+      <button class="chip" data-go="secret" type="button">Secret</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+
+    <!-- HOME -->
+    <section class="page active" id="home" aria-hidden="false">
+      <div class="hero">
+        <div class="heroGlow"></div>
+
+        <div class="heroCard">
+          <p class="kicker">My Christmas Gift</p>
+          <h1 class="h1">I love you, Iiah.</h1>
+          <p class="sub">
+            I’m happy you’re here with me. <span class="gold">Building and loving</span>.
+            You are my person. My peace. My favorite “I’m safe” feeling.
+          </p>
+
+          <div class="cta">
+            <button class="btn primary" data-go="letter" type="button">Open Our Love</button>
+            <button class="btn secondary" data-go="newyear" type="button">New Year Countdown</button>
+          </div>
+
+          <div class="cta small">
+            <button class="btn ghost" data-go="resolutions" type="button">Your 2026 Resolutions</button>
+            <button class="btn ghost" data-go="capsule" type="button">Time Capsule</button>
+            <button class="btn ghost" data-go="game" type="button">Catch the Love</button>
+            <button class="btn ghost" data-go="music" type="button">R&B Vibe</button>
+            <button class="btn ghost" data-go="baddies" type="button">Baddies Night</button>
+            <button class="btn ghost" data-go="secret" type="button">Secret Letter</button>
+          </div>
+
+          <div class="mini">
+            <div class="miniCard">
+              <div class="miniTop">Little Truths</div>
+              <div class="miniBody" id="truthCard">
+                Tap me. I’ll tell you something real.
+              </div>
+              <button class="btn tiny" id="truthTap" type="button">Tap for a little truth</button>
+            </div>
+
+            <div class="miniCard">
+              <div class="miniTop">Tonight’s Energy</div>
+              <div class="miniBody">
+                Warm lights. Soft music. A love that feels like home.
+                <span class="muted">No pressure. Just us.</span>
+              </div>
+              <button class="btn tiny secondary" data-go="letter" type="button">Go to the card</button>
+            </div>
+          </div>
+
+          <div class="gifts" aria-hidden="true">
+            <div class="gift g1"></div><div class="gift g2"></div><div class="gift g3"></div>
+            <div class="gift g4"></div><div class="gift g5"></div><div class="gift g6"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOVE LETTER -->
+    <section class="page" id="letter" aria-hidden="true">
+      <div class="panel">
+        <p class="kicker">Our Love Letter</p>
+        <h2 class="h2">To my person, Iiah</h2>
+        <p class="sub">
+          I love your <span class="gold">kindness</span>. The way you <span class="gold">nurture</span> without being asked.
+          Your intelligence, your growing mind, and the care and memory you carry into everything you do.
+        </p>
+
+        <div class="card3d" id="card3d">
+          <div class="cardFace front">
+            <div class="seal">✨</div>
+            <div class="frontTitle">For Iiah</div>
+            <div class="frontLine">Christmas Day • 12/25/2025</div>
+            <div class="frontLine small">Open me slowly.</div>
+          </div>
+          <div class="cardFace inside" id="printArea">
+            <div class="insideTop">
+              <span>To: Iiah</span>
+              <span class="insideMid">You are my gift.</span>
+              <span>From: Lawrence</span>
+            </div>
+
+            <div class="paper">
+              <p>
+                I love you because you don’t just exist… you <span class="gold">care</span>.
+                You listen. You grow. You remember the little things that most people ignore.
+              </p>
+              <p>
+                When life is loud, you feel like quiet confidence. When I’m building, you feel like the reason it matters.
+                You are not a phase. You are home.
+              </p>
+              <p class="big">
+                I choose you. On purpose. Every day.
+              </p>
+              <p class="sig">— Lawrence</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta">
+          <button class="btn primary" id="flipCard" type="button">Open the card</button>
+          <button class="btn secondary" id="printCard" type="button">Print as a real card</button>
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+          <button class="btn ghost" data-go="capsule" type="button">Time Capsule</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW YEAR -->
+    <section class="page" id="newyear" aria-hidden="true">
+      <div class="panel ny">
+        <p class="kicker">New Year Countdown</p>
+        <h2 class="h2">We’re stepping into 2026 together</h2>
+        <p class="sub">
+          Not “new year, new me”. More like “new year, deeper love”.
+        </p>
+
+        <div class="countBox">
+          <div class="countLabel">Time until January 1, 2026</div>
+          <div class="countValue" id="nyCountdown">--</div>
+          <div class="countHint">This updates every second. Because time refuses to stop.</div>
+        </div>
+
+        <div class="cta">
+          <button class="btn primary" id="celebrateNY" type="button">Celebrate</button>
+          <button class="btn secondary" data-go="resolutions" type="button">Go to Resolutions</button>
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+        </div>
+
+        <div class="sparkline" id="nySpark" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- RESOLUTIONS (NO CHRISTMAS LIGHTS HERE) -->
+    <section class="page noLights" id="resolutions" aria-hidden="true">
+      <div class="panel">
+        <p class="kicker">2026 Resolutions</p>
+        <h2 class="h2">Iiah’s 3 goals for the year</h2>
+        <p class="sub">Enter three. Track daily check-ins. Watch the streaks grow.</p>
+
+        <div class="grid2">
+          <div class="box">
+            <div class="boxTitle">Set your three</div>
+            <div class="form">
+              <input id="r1" placeholder="Resolution 1 (ex: protect my peace)" />
+              <input id="r2" placeholder="Resolution 2 (ex: level up my health)" />
+              <input id="r3" placeholder="Resolution 3 (ex: build my future)" />
+              <button class="btn primary" id="saveRes" type="button">Save</button>
+              <div class="muted small">Saved to this browser (localStorage).</div>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="boxTitle">Today’s check-in</div>
+            <div class="muted small" id="todayLabel">--</div>
+            <div class="checks" id="checkList"></div>
+            <div class="muted small">Tip: check in daily for streaks.</div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="boxTitle">Progress</div>
+          <div id="progressGrid" class="progressGrid"></div>
+        </div>
+
+        <div class="cta">
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIME CAPSULE -->
+    <section class="page" id="capsule" aria-hidden="true">
+      <div class="panel capsule">
+        <p class="kicker">Time Capsule</p>
+        <h2 class="h2">Locked memories, on purpose</h2>
+        <p class="sub">
+          This is private. It unlocks when the time is right.
+        </p>
+
+        <div class="box">
+          <div class="boxTitle">Unlock status</div>
+          <div class="capsuleRow">
+            <div>
+              <div class="muted small">Opens on</div>
+              <div class="big" id="capDate">Dec 25, 2026</div>
+            </div>
+            <div>
+              <div class="muted small">Countdown</div>
+              <div class="big" id="capCountdown">--</div>
+            </div>
+          </div>
+
+          <div class="passRow" id="capPassRow">
+            <input id="capPass" type="password" placeholder="Passcode" />
+            <button class="btn primary" id="capUnlock" type="button">Unlock</button>
+            <button class="btn secondary" id="capLock" type="button">Lock</button>
+          </div>
+
+          <div class="vault" id="capVault" style="display:none;">
+            <div class="vaultTitle">Memory Vault</div>
+            <div class="vaultBody">
+              <p class="muted">Write a private note and save it here.</p>
+              <textarea id="capNote" rows="6" placeholder="Dear future us..."></textarea>
+              <div class="cta">
+                <button class="btn primary" id="capSaveNote" type="button">Save Note</button>
+                <button class="btn secondary" id="capClearNote" type="button">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta">
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+          <button class="btn ghost" data-go="secret" type="button">Secret Letter</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECRET LETTER -->
+    <section class="page" id="secret" aria-hidden="true">
+      <div class="panel">
+        <p class="kicker">Private</p>
+        <h2 class="h2">Secret Letter</h2>
+        <p class="sub" id="secretHint">Enter the passcode to unlock.</p>
+
+        <div class="passRow" id="secretPassRow">
+          <input id="secretPass" type="password" placeholder="Passcode" />
+          <button class="btn primary" id="secretUnlock" type="button">Unlock</button>
+          <button class="btn secondary" id="secretLock" type="button">Lock</button>
+        </div>
+
+        <div class="box" id="secretBox" style="display:none;">
+          <div class="boxTitle">Only for you</div>
+          <div class="paper">
+            <p>
+              If you ever doubt yourself, read this:
+              you are not “too much”. You are exactly the kind of love that changes a life.
+            </p>
+            <p class="big">
+              I’m proud of you. I adore you. I’m grateful I get to love you.
+            </p>
+            <p class="sig">— Lawrence</p>
+          </div>
+        </div>
+
+        <div class="cta">
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME -->
+    <section class="page" id="game" aria-hidden="true">
+      <div class="panel">
+        <p class="kicker">Mini Game</p>
+        <h2 class="h2">Catch the Love</h2>
+        <p class="sub">Move the basket. Catch hearts. Miss three and it ends.</p>
+
+        <div class="gameWrap">
+          <canvas id="gameCanvas"></canvas>
+          <div class="hud" id="gameHud">Score: 0 • Misses: 0/3</div>
+        </div>
+
+        <div class="cta">
+          <button class="btn primary" id="gameStart" type="button">Start</button>
+          <button class="btn secondary" id="gamePause" type="button">Pause</button>
+          <button class="btn secondary" id="gameReset" type="button">Reset</button>
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MUSIC -->
+    <section class="page" id="music" aria-hidden="true">
+      <div class="panel">
+        <p class="kicker">Music</p>
+        <h2 class="h2">90s + 2000s R&B Vibe</h2>
+        <p class="sub">
+          Upload your own songs (mp3). Play, pause, stop, next. No piracy. No broken embeds.
+        </p>
+
+        <div class="box">
+          <div class="boxTitle">Your playlist</div>
+          <input id="musicFiles" type="file" accept="audio/*" multiple />
+          <div class="muted small">Add multiple tracks. They stay available until you refresh.</div>
+
+          <div class="cta" style="margin-top:12px;">
+            <button class="btn primary" id="musicPlay" type="button">Play</button>
+            <button class="btn secondary" id="musicPause" type="button">Pause</button>
+            <button class="btn secondary" id="musicStop" type="button">Stop</button>
+            <button class="btn ghost" id="musicNext" type="button">Next</button>
+          </div>
+
+          <div class="now">
+            <div class="muted small">Now playing</div>
+            <div class="big" id="nowPlaying">Nothing</div>
+          </div>
+
+          <div class="list" id="musicList"></div>
+        </div>
+
+        <div class="cta">
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BADDIES -->
+    <section class="page" id="baddies" aria-hidden="true">
+      <div class="panel">
+        <p class="kicker">Baddies Night</p>
+        <h2 class="h2">Our reality TV ritual</h2>
+        <p class="sub">
+          Zeus TV often blocks embedding inside other sites (security headers).
+          This page keeps the vibe in here, and opens Zeus in a new tab like it’s supposed to.
+        </p>
+
+        <div class="box">
+          <div class="boxTitle">Watch setup</div>
+          <p class="muted">Paste a Zeus link (optional). Or just open Zeus.</p>
+          <input id="baddiesUrl" placeholder="Paste Zeus URL here (optional)" />
+          <div class="cta" style="margin-top:12px;">
+            <button class="btn primary" id="openBaddies" type="button">Open Zeus / Baddies</button>
+            <button class="btn secondary" id="saveBaddies" type="button">Save Link</button>
+          </div>
+          <div class="muted small" id="baddiesSaved">Saved link: (none)</div>
+        </div>
+
+        <div class="cta">
+          <button class="btn secondary" data-go="home" type="button">Back Home</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div>Made with stubborn love • Lawrence → Iiah</div>
+  </footer>
+</body>
+</html>
+

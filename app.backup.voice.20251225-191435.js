@@ -1,0 +1,1122 @@
+(() => {
+  'use strict';
+
+  const byId = (id) => document.getElementById(id);
+
+  // -----------------------
+  // NAV (bulletproof)
+  // -----------------------
+  const pages = () => Array.from(document.querySelectorAll('section.page[id]')).map(s => s.id);
+
+  function show(id){
+    const p = pages();
+    const target = p.includes(id) ? id : (p.includes('home') ? 'home' : (p[0] || 'home'));
+    const el = byId(target);
+    if(!el) return;
+
+    document.querySelectorAll('section.page').forEach(s => {
+      s.classList.remove('active');
+      s.setAttribute('aria-hidden','true');
+    });
+    el.classList.add('active');
+    el.setAttribute('aria-hidden','false');
+
+    try { location.hash = '#' + target; } catch {}
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // page hooks
+    setFxMode(target);
+    if(target === 'newyear') startNewYear();
+    if(target === 'resolutions') renderResolutions();
+    if(target === 'capsule') renderCapsules();
+    if(target === 'game') resizeGame();
+    if(target === 'secret') renderSecret();
+  }
+  window.show = show;
+
+  document.addEventListener('click', (e) => {
+    const go = e.target && e.target.closest ? e.target.closest('[data-go]') : null;
+    if(go){
+      e.preventDefault();
+      e.stopPropagation();
+      show(go.getAttribute('data-go'));
+      return;
+    }
+  }, true);
+
+  // -----------------------
+  // FX (snow + lights)
+  // -----------------------
+  const fx = byId('fx');
+  const fxc = fx ? fx.getContext('2d') : null;
+
+  let fxW=0, fxH=0;
+  let snow = [];
+  let fxMode = { lights:true };
+
+  function setFxMode(pageId){
+    // If you ever want lights off on specific pages, do it here.
+    // Keeping lights on globally looks more "Christmas", but we can selectively hide.
+    fxMode.lights = (pageId !== 'resolutions'); // requested before: no lights on resolutions
+  }
+
+  function fxResize(){
+    if(!fx || !fxc) return;
+    fxW = fx.width = Math.floor(window.innerWidth * Math.min(devicePixelRatio, 2));
+    fxH = fx.height = Math.floor(window.innerHeight * Math.min(devicePixelRatio, 2));
+    fx.style.width = '100%';
+    fx.style.height = '100%';
+
+    // Build layered snow
+    const count = Math.floor((window.innerWidth * window.innerHeight) / 18000) * 180;
+    snow = Array.from({length: Math.max(260, Math.min(1400, count))}).map((_,i) => {
+      const layer = (i % 3) + 1;
+      return {
+        x: Math.random() * fxW,
+        y: Math.random() * fxH,
+        r: layer === 1 ? rand(0.9, 1.6) : (layer === 2 ? rand(1.4, 2.4) : rand(2.2, 3.6)),
+        v: layer === 1 ? rand(0.35, 0.75) : (layer === 2 ? rand(0.65, 1.25) : rand(1.05, 1.85)),
+        dx: layer === 1 ? rand(-0.12, 0.12) : (layer === 2 ? rand(-0.22, 0.22) : rand(-0.35, 0.35)),
+        layer
+      };
+    });
+  }
+
+  function drawLights(t){
+    if(!fxc || !fxMode.lights) return;
+
+    const y = Math.floor(fxH * 0.06);
+    const amp = Math.floor(fxH * 0.02);
+    const step = Math.floor(fxW / 18);
+
+    // Garland wire
+    fxc.save();
+    fxc.globalAlpha = 0.45;
+    fxc.strokeStyle = 'rgba(255,255,255,.25)';
+    fxc.lineWidth = Math.max(2, fxW * 0.0015);
+    fxc.beginPath();
+    for(let x=0; x<=fxW; x+=step){
+      const yy = y + Math.sin((x/step)*0.75 + t*0.0012) * amp;
+      if(x===0) fxc.moveTo(x, yy); else fxc.lineTo(x, yy);
+    }
+    fxc.stroke();
+    fxc.restore();
+
+    // Bulbs
+    const colors = [
+      'rgba(231,183,95,.95)',
+      'rgba(177,18,58,.95)',
+      'rgba(255,255,255,.90)',
+      'rgba(12,59,46,.95)'
+    ];
+
+    for(let i=0; i<=18; i++){
+      const x = i*step;
+      const yy = y + Math.sin(i*0.75 + t*0.002) * amp;
+      const c = colors[i % colors.length];
+      const pulse = 0.55 + Math.sin(t*0.004 + i)*0.22;
+
+      fxc.save();
+      fxc.globalAlpha = 0.22 + pulse*0.15;
+      fxc.fillStyle = c;
+      fxc.beginPath();
+      fxc.arc(x, yy, Math.max(14, fxW*0.008), 0, Math.PI*2);
+      fxc.fill();
+      fxc.restore();
+
+      fxc.save();
+      fxc.globalAlpha = 0.95;
+      fxc.fillStyle = c;
+      fxc.beginPath();
+      fxc.arc(x, yy, Math.max(4, fxW*0.0022), 0, Math.PI*2);
+      fxc.fill();
+      fxc.restore();
+    }
+  }
+
+  function fxTick(t){
+    if(!fxc) return;
+
+    // Clear with slight transparency to soften
+    fxc.clearRect(0,0,fxW,fxH);
+
+    // Snow
+    for(const s of snow){
+      s.y += s.v;
+      s.x += s.dx + Math.sin((t*0.001) + s.y*0.002) * (s.layer * 0.08);
+
+      if(s.y > fxH + 10){ s.y = -10; s.x = Math.random() * fxW; }
+      if(s.x < -10) s.x = fxW + 10;
+      if(s.x > fxW + 10) s.x = -10;
+
+      fxc.save();
+      fxc.globalAlpha = s.layer === 1 ? 0.35 : (s.layer === 2 ? 0.55 : 0.80);
+      fxc.fillStyle = 'rgba(255,255,255,.95)';
+      fxc.beginPath();
+      fxc.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      fxc.fill();
+      fxc.restore();
+    }
+
+    // Lights
+    drawLights(t);
+
+    requestAnimationFrame(fxTick);
+  }
+
+  function rand(a,b){ return a + Math.random()*(b-a); }
+
+  // -----------------------
+  // Little Truths
+  // -----------------------
+  const truths = [
+    { t1:'You’re my favorite calm.', t2:'Not because life is easy, but because you make it feel survivable and worth it.' },
+    { t1:'I love your mind.', t2:'The way you think, the way you notice, the way you grow. It’s attractive in the real way.' },
+    { t1:'You feel like home.', t2:'Not a place. A person. The kind I’m proud to choose.' },
+    { t1:'Your kindness is rare.', t2:'It’s not soft. It’s strong. And I see it in everything you do.' },
+    { t1:'I’m grateful for you.', t2:'Not in a “cute line” way. In a “my life is better because you exist” way.' },
+    { t1:'You are my gift.', t2:'Christmas just gave me an excuse to say it louder.' },
+  ];
+
+  function addTruth(){
+    const area = byId('truthArea');
+    if(!area) return;
+    const pick = truths[Math.floor(Math.random()*truths.length)];
+
+    const div = document.createElement('div');
+    div.className = 'truth';
+    div.innerHTML = `<div class="t1">${escapeHtml(pick.t1)}</div><div class="t2">${escapeHtml(pick.t2)}</div>`;
+    area.prepend(div);
+
+    // keep it tidy
+    while(area.children.length > 6) area.removeChild(area.lastElementChild);
+  }
+
+  // -----------------------
+  // 3D Card open/close + Print
+  // -----------------------
+  function initCard(){
+    const card = byId('card3d');
+    const openBtn = byId('flipCard');
+    const closeBtn = byId('closeCard');
+    const printBtn = byId('printCard');
+    const inner = byId('card3dInner');
+
+    if(openBtn && card) openBtn.onclick = () => card.classList.add('open');
+    if(closeBtn && card) closeBtn.onclick = () => card.classList.remove('open');
+    if(printBtn) printBtn.onclick = () => window.print();
+
+    // subtle parallax tilt on mouse
+    if(card && inner){
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const cx = (e.clientX - r.left) / r.width - 0.5;
+        const cy = (e.clientY - r.top) / r.height - 0.5;
+        inner.style.transform = card.classList.contains('open')
+          ? `rotateY(180deg) rotateX(${(-cy*4).toFixed(2)}deg) rotateZ(${(cx*2).toFixed(2)}deg)`
+          : `rotateY(0deg) rotateX(${(-cy*4).toFixed(2)}deg) rotateZ(${(cx*2).toFixed(2)}deg)`;
+      });
+      card.addEventListener('mouseleave', () => { inner.style.transform = ''; });
+    }
+  }
+
+  // -----------------------
+  // NEW YEAR Countdown (to 2026-01-01 local time)
+  // -----------------------
+  let nyTimer = null;
+  function startNewYear(){
+    const el = byId('nyCountdown');
+    if(!el) return;
+
+    const target = new Date('2026-01-01T00:00:00');
+    const pad = (n) => String(n).padStart(2,'0');
+
+    const tick = () => {
+      const now = new Date();
+      let ms = target.getTime() - now.getTime();
+      if(ms <= 0){
+        el.textContent = '🎆 It’s 2026.';
+        return;
+      }
+      const s = Math.floor(ms/1000);
+      const d = Math.floor(s/86400);
+      const h = Math.floor((s%86400)/3600);
+      const m = Math.floor((s%3600)/60);
+      const ss = s%60;
+      el.textContent = `${d}d ${pad(h)}h ${pad(m)}m ${pad(ss)}s`;
+    };
+
+    tick();
+    if(nyTimer) clearInterval(nyTimer);
+    nyTimer = setInterval(tick, 1000);
+  }
+
+  function celebrate(){
+    const note = byId('nyNote');
+    if(note) note.textContent = '🎇 One more year. Same love. Bigger future.';
+    confettiBurst(32);
+  }
+
+  // -----------------------
+  // RESOLUTIONS (3 + daily tracking + map + motivation)
+  // -----------------------
+  const RES_KEY = 'iiah_res_2026_v1';
+  const TRACK_KEY = 'iiah_track_2026_v1';
+  const PIN_KEY = 'iiah_motivation_pin_v1';
+
+  const motivation = [
+    'Your future self is built by tiny choices, repeated without drama.',
+    'Peace is a standard, not a reward. Protect it like it matters.',
+    'Consistency beats intensity. Every time.',
+    'Your mind is a garden. Water what you want to grow.',
+    'You don’t need perfect. You need real and repeated.',
+    'Soft heart. Strong boundaries. That’s the winning combo.',
+    'You’re allowed to outgrow what used to fit.',
+  ];
+
+  function loadRes(){
+    try { return JSON.parse(localStorage.getItem(RES_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function saveResObj(obj){
+    localStorage.setItem(RES_KEY, JSON.stringify(obj || {}));
+  }
+  function loadTrack(){
+    try { return JSON.parse(localStorage.getItem(TRACK_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function saveTrack(obj){
+    localStorage.setItem(TRACK_KEY, JSON.stringify(obj || {}));
+  }
+  function ymd(d){
+    const yy = d.getFullYear();
+    const mm = String(d.getMonth()+1).padStart(2,'0');
+    const dd = String(d.getDate()).padStart(2,'0');
+    return `${yy}-${mm}-${dd}`;
+  }
+
+  function renderResolutions(){
+    const r1 = byId('r1'), r2 = byId('r2'), r3 = byId('r3');
+    const todayChecks = byId('todayChecks');
+    const saved = byId('resSavedMsg');
+
+    const obj = loadRes();
+    if(r1) r1.value = obj.r1 || '';
+    if(r2) r2.value = obj.r2 || '';
+    if(r3) r3.value = obj.r3 || '';
+
+    const labels = [obj.r1 || 'Resolution 1', obj.r2 || 'Resolution 2', obj.r3 || 'Resolution 3'];
+    const track = loadTrack();
+    const today = ymd(new Date());
+
+    if(todayChecks){
+      todayChecks.innerHTML = '';
+      for(let i=0;i<3;i++){
+        const key = `${today}:${i}`;
+        const checked = track[key] === 1;
+        const row = document.createElement('div');
+        row.className = 'checkRow';
+        row.innerHTML = `
+          <label>
+            <input type="checkbox" data-res-check="${i}" ${checked ? 'checked':''}/>
+            <span>${escapeHtml(labels[i])}</span>
+          </label>
+          <span class="smallMuted">${today}</span>
+        `;
+        todayChecks.appendChild(row);
+      }
+    }
+
+    // render map
+    renderMap();
+
+    // pinned motivation
+    const pinned = localStorage.getItem(PIN_KEY) || '';
+    const mp = byId('motivationPinned');
+    if(mp) mp.textContent = pinned ? `Pinned: “${pinned}”` : '';
+  }
+
+  function renderMap(){
+    const map = byId('resMap');
+    if(!map) return;
+
+    const track = loadTrack();
+
+    // Build 2026 daily intensity (0..3)
+    const start = new Date('2026-01-01T00:00:00');
+    const end   = new Date('2026-12-31T00:00:00');
+
+    // Align to Sunday start like GitHub (optional)
+    const s = new Date(start);
+    const dow = s.getDay(); // 0=Sun
+    s.setDate(s.getDate() - dow);
+
+    map.innerHTML = '';
+
+    const day = new Date(s);
+    const days = [];
+    while(day <= end || day.getDay() !== 0){
+      const keyDate = ymd(day);
+      let n = 0;
+      for(let i=0;i<3;i++){
+        if(track[`${keyDate}:${i}`] === 1) n++;
+      }
+      days.push({ date:keyDate, n });
+      day.setDate(day.getDate()+1);
+      if(day > end && day.getDay() === 0) break;
+    }
+
+    // 53 weeks x 7 days grid flattened into columns
+    // We'll render as columns: each column is a week, and we fill 7 rows.
+    // But CSS is 53 columns of tiny squares, so we fill row-major with correct ordering.
+    // We'll push by week then day.
+    const startIdx = 0;
+    const totalWeeks = 53;
+    for(let w=0; w<totalWeeks; w++){
+      for(let d=0; d<7; d++){
+        const idx = w*7 + d;
+        const cell = document.createElement('div');
+        cell.className = 'day';
+        const info = days[idx];
+        if(info){
+          if(info.n === 1) cell.classList.add('lv1');
+          if(info.n === 2) cell.classList.add('lv2');
+          if(info.n >= 3) cell.classList.add('lv3');
+          cell.title = `${info.date} • completed: ${info.n}/3`;
+        } else {
+          cell.title = '';
+        }
+        map.appendChild(cell);
+      }
+    }
+  }
+
+  function bindResolutionControls(){
+    const save = byId('saveRes');
+    const mark = byId('markToday');
+    const msg  = byId('resSavedMsg');
+
+    if(save){
+      save.onclick = () => {
+        const obj = {
+          r1: (byId('r1')?.value || '').trim(),
+          r2: (byId('r2')?.value || '').trim(),
+          r3: (byId('r3')?.value || '').trim()
+        };
+        saveResObj(obj);
+        if(msg) msg.textContent = 'Saved.';
+        renderResolutions();
+      };
+    }
+
+    // Mark Today: uses checkboxes state
+    if(mark){
+      mark.onclick = () => {
+        const track = loadTrack();
+        const today = ymd(new Date());
+        const checks = Array.from(document.querySelectorAll('[data-res-check]'));
+        checks.forEach((c) => {
+          const i = Number(c.getAttribute('data-res-check'));
+          track[`${today}:${i}`] = c.checked ? 1 : 0;
+        });
+        saveTrack(track);
+        if(msg) msg.textContent = 'Tracked for today.';
+        renderResolutions();
+      };
+    }
+
+    // live checkbox update (optional)
+    document.addEventListener('change', (e) => {
+      const box = e.target && e.target.getAttribute ? e.target.getAttribute('data-res-check') : null;
+      if(box === null) return;
+      // no auto-save, we use Mark Today so it feels intentional
+    }, true);
+
+    // motivation
+    const tap = byId('motivationTap');
+    const text = byId('motivationText');
+    const pin = byId('motivationPin');
+    const pinned = byId('motivationPinned');
+
+    if(tap && text){
+      tap.onclick = () => {
+        const q = motivation[Math.floor(Math.random()*motivation.length)];
+        text.textContent = q;
+      };
+    }
+    if(pin && text && pinned){
+      pin.onclick = () => {
+        const q = (text.textContent || '').trim();
+        if(!q) return;
+        localStorage.setItem(PIN_KEY, q);
+        pinned.textContent = `Pinned: “${q}”`;
+        confettiBurst(14);
+      };
+    }
+  }
+
+  // -----------------------
+  // TIME CAPSULE VAULT (Valentine, Birthday 02/16, Christmas 2026)
+  // -----------------------
+  const CAP_OPEN_KEY = 'iiah_caps_open_v1';
+
+  const capsules = [
+    {
+      id:'valentine',
+      title:'Valentine’s Day',
+      date:'2026-02-14T00:00:00',
+      label:'Unlocks Feb 14, 2026',
+      giftTitle:'For Valentine’s Day',
+      giftBody:[
+        'Today isn’t about a holiday. It’s about you.',
+        'I love you in the everyday ways: in patience, in protection, in presence.',
+        'You’re my favorite person to come home to, even when “home” is just a moment together.',
+        'Iiah, I love you. Softly. Loudly. Permanently.'
+      ]
+    },
+    {
+      id:'birthday',
+      title:'Your Birthday',
+      date:'2026-02-16T00:00:00',
+      label:'Unlocks 02/16/2026',
+      giftTitle:'Happy Birthday, my love',
+      giftBody:[
+        'You deserve a year that loves you back.',
+        'I want to celebrate you the way you deserve: with attention, tenderness, and pride.',
+        'Your mind is powerful. Your heart is rare. Your future is bright.',
+        'I’m grateful you exist, and I’m grateful I get to love you.'
+      ]
+    },
+    {
+      id:'xmas2026',
+      title:'Next Christmas',
+      date:'2026-12-25T00:00:00',
+      label:'Unlocks Dec 25, 2026',
+      giftTitle:'Merry Christmas, 2026',
+      giftBody:[
+        'If you’re reading this, we made it another year.',
+        'Still loving you. Still choosing you. Still proud of you.',
+        'The goal was never perfect. The goal was together.',
+        'I love you, Iiah. And I’m not going anywhere.'
+      ]
+    }
+  ];
+
+  function loadCapsOpened(){
+    try { return JSON.parse(localStorage.getItem(CAP_OPEN_KEY) || '{}') || {}; } catch { return {}; }
+  }
+  function saveCapsOpened(obj){
+    localStorage.setItem(CAP_OPEN_KEY, JSON.stringify(obj || {}));
+  }
+
+  function renderCapsules(){
+    const grid = byId('capsGrid');
+    if(!grid) return;
+
+    const opened = loadCapsOpened();
+    const now = new Date();
+
+    grid.innerHTML = '';
+    capsules.forEach((c) => {
+      const t = new Date(c.date);
+      const unlocked = now.getTime() >= t.getTime();
+
+      const wrap = document.createElement('div');
+      wrap.className = 'cap';
+      wrap.innerHTML = `
+        <div class="capTitle">${escapeHtml(c.title)}</div>
+        <div class="capDate">${escapeHtml(c.label)}</div>
+        <div class="capLock">
+          <div class="state">${unlocked ? 'Unlocked' : 'Locked'}</div>
+          <button class="btn ${unlocked ? 'primary' : 'secondary'}" data-cap-open="${c.id}" type="button">
+            ${unlocked ? (opened[c.id] ? 'Open Again' : 'Open Gift') : 'See Countdown'}
+          </button>
+        </div>
+        <div class="smallMuted" data-cap-eta="${c.id}"></div>
+      `;
+      grid.appendChild(wrap);
+
+      // countdown line
+      const eta = wrap.querySelector(`[data-cap-eta="${c.id}"]`);
+      if(eta){
+        eta.textContent = unlocked ? 'It’s time.' : formatEta(t);
+      }
+    });
+  }
+
+  function openCapsule(id){
+    const area = byId('capsOpenArea');
+    if(!area) return;
+
+    const cap = capsules.find(x => x.id === id);
+    if(!cap) return;
+
+    const t = new Date(cap.date);
+    const now = new Date();
+    if(now.getTime() < t.getTime()){
+      area.innerHTML = `<div class="muted">Locked. ${escapeHtml(formatEta(t))}</div>`;
+      return;
+    }
+
+    const opened = loadCapsOpened();
+    opened[id] = 1;
+    saveCapsOpened(opened);
+
+    const body = cap.giftBody.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+    area.innerHTML = `
+      <div class="present">
+        <h3 style="margin:0; color:#6e1030;">${escapeHtml(cap.giftTitle)}</h3>
+        ${body}
+      </div>
+    `;
+    confettiBurst(26);
+  }
+
+  function formatEta(target){
+    const now = new Date();
+    let ms = target.getTime() - now.getTime();
+    if(ms <= 0) return 'Unlocked.';
+    const s = Math.floor(ms/1000);
+    const d = Math.floor(s/86400);
+    const h = Math.floor((s%86400)/3600);
+    const m = Math.floor((s%3600)/60);
+    return `Unlocks in ${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m`;
+  }
+
+  // -----------------------
+  // GAME: Pop hearts (elite click-to-pop)
+  // -----------------------
+  const gc = byId('gameCanvas');
+  const gctx = gc ? gc.getContext('2d') : null;
+
+  let gW=0, gH=0;
+  let gRunning=false, gPaused=false;
+  let gHearts=[], gParts=[];
+  let gScore=0, gCombo=1, gTime=45;
+  let gLast=0, gTimer=null;
+
+  function resizeGame(){
+    if(!gc || !gctx) return;
+    const r = gc.getBoundingClientRect();
+    gc.width = Math.floor(r.width * Math.min(devicePixelRatio, 2));
+    gc.height = Math.floor(r.height * Math.min(devicePixelRatio, 2));
+    gW = gc.width;
+    gH = gc.height;
+    drawGame(0);
+  }
+
+  function heartPath(ctx,x,y,s){
+    ctx.beginPath();
+    ctx.moveTo(x, y + s*0.25);
+    ctx.bezierCurveTo(x, y, x - s*0.5, y, x - s*0.5, y + s*0.3);
+    ctx.bezierCurveTo(x - s*0.5, y + s*0.6, x, y + s*0.75, x, y + s);
+    ctx.bezierCurveTo(x, y + s*0.75, x + s*0.5, y + s*0.6, x + s*0.5, y + s*0.3);
+    ctx.bezierCurveTo(x + s*0.5, y, x, y, x, y + s*0.25);
+    ctx.closePath();
+  }
+
+  function spawnHeart(){
+    const s = rand(22, 44);
+    gHearts.push({
+      x: rand(s, gW - s),
+      y: gH + s,
+      s,
+      vy: rand(1.1, 2.1) * Math.min(devicePixelRatio,2),
+      vx: rand(-0.25, 0.25) * Math.min(devicePixelRatio,2),
+      wob: rand(0.002, 0.006),
+      hue: Math.random() < 0.6 ? 'rgba(255,79,163,.95)' : 'rgba(231,183,95,.92)',
+      life: 0
+    });
+  }
+
+  function burst(x,y,base){
+    for(let i=0;i<18;i++){
+      gParts.push({
+        x, y,
+        vx: rand(-2.6, 2.6) * Math.min(devicePixelRatio,2),
+        vy: rand(-3.6, 1.2) * Math.min(devicePixelRatio,2),
+        a: 1,
+        r: rand(1.2, 2.8) * Math.min(devicePixelRatio,2),
+        c: base
+      });
+    }
+  }
+
+  function popSound(){
+    // tiny webaudio pop (best effort)
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      const ac = new AC();
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.value = 520 + Math.random()*220;
+      g.gain.value = 0.08;
+      o.connect(g); g.connect(ac.destination);
+      o.start();
+      o.stop(ac.currentTime + 0.06);
+    }catch{}
+  }
+
+  function startGame(){
+    if(!gc || !gctx) return;
+    gRunning=true; gPaused=false;
+    gScore=0; gCombo=1; gTime=45;
+    gHearts=[]; gParts=[];
+    gLast = performance.now();
+    for(let i=0;i<6;i++) spawnHeart();
+    updateHud();
+    if(gTimer) clearInterval(gTimer);
+    gTimer = setInterval(() => {
+      if(!gRunning || gPaused) return;
+      gTime -= 1;
+      updateHud();
+      if(gTime <= 0){
+        gRunning=false;
+        byId('gNote').textContent = 'Round over. Your love was… aggressive. I respect it.';
+        confettiBurst(18);
+      }
+    }, 1000);
+    requestAnimationFrame(stepGame);
+  }
+
+  function pauseGame(){
+    if(!gRunning) return;
+    gPaused = !gPaused;
+    byId('gNote').textContent = gPaused ? 'Paused.' : '';
+  }
+
+  function resetGame(){
+    gRunning=false; gPaused=false;
+    if(gTimer) clearInterval(gTimer);
+    gHearts=[]; gParts=[];
+    gScore=0; gCombo=1; gTime=45;
+    updateHud();
+    drawGame(0);
+    byId('gNote').textContent = '';
+  }
+
+  function updateHud(){
+    if(byId('gScore')) byId('gScore').textContent = String(gScore);
+    if(byId('gCombo')) byId('gCombo').textContent = 'x' + String(gCombo);
+    if(byId('gTime')) byId('gTime').textContent = String(gTime);
+  }
+
+  function stepGame(now){
+    if(!gRunning) return;
+    if(gPaused){ drawGame(now); requestAnimationFrame(stepGame); return; }
+
+    const dt = Math.min(34, now - gLast);
+    gLast = now;
+
+    // spawn rate increases slightly with combo
+    if(Math.random() < 0.06 + Math.min(0.09, gCombo*0.01)) spawnHeart();
+
+    gHearts.forEach(h => {
+      h.life += dt;
+      h.y -= h.vy * (dt/16);
+      h.x += h.vx * (dt/16) + Math.sin(h.life*h.wob) * 0.9;
+    });
+
+    // remove offscreen
+    gHearts = gHearts.filter(h => h.y > -h.s*2);
+
+    // particles
+    gParts.forEach(p => {
+      p.x += p.vx * (dt/16);
+      p.y += p.vy * (dt/16);
+      p.vy += 0.18 * (dt/16);
+      p.a -= 0.02 * (dt/16);
+    });
+    gParts = gParts.filter(p => p.a > 0);
+
+    drawGame(now);
+    requestAnimationFrame(stepGame);
+  }
+
+  function drawGame(t){
+    if(!gctx) return;
+
+    // background
+    const g = gctx.createLinearGradient(0,0,0,gH);
+    g.addColorStop(0, 'rgba(255,255,255,.92)');
+    g.addColorStop(1, 'rgba(255,230,242,.92)');
+    gctx.fillStyle = g;
+    gctx.fillRect(0,0,gW,gH);
+
+    // soft glow
+    gctx.save();
+    gctx.globalAlpha = 0.16;
+    gctx.fillStyle = 'rgba(177,18,58,.95)';
+    gctx.beginPath();
+    gctx.arc(gW*0.22, gH*0.26, Math.min(gW,gH)*0.28, 0, Math.PI*2);
+    gctx.fill();
+    gctx.restore();
+
+    // hearts
+    gHearts.forEach(h => {
+      gctx.save();
+      gctx.fillStyle = h.hue;
+      gctx.shadowColor = 'rgba(255,79,163,.25)';
+      gctx.shadowBlur = 24;
+      heartPath(gctx, h.x, h.y, h.s);
+      gctx.fill();
+      gctx.shadowBlur = 0;
+
+      // shine
+      gctx.globalAlpha = 0.20;
+      gctx.fillStyle = 'rgba(255,255,255,.85)';
+      heartPath(gctx, h.x - h.s*0.12, h.y - h.s*0.10, h.s*0.70);
+      gctx.fill();
+      gctx.restore();
+    });
+
+    // particles
+    gParts.forEach(p => {
+      gctx.save();
+      gctx.globalAlpha = Math.max(0,p.a);
+      gctx.fillStyle = p.c;
+      gctx.beginPath();
+      gctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      gctx.fill();
+      gctx.restore();
+    });
+
+    // instruction overlay if not running
+    if(!gRunning){
+      gctx.save();
+      gctx.globalAlpha = 0.9;
+      gctx.fillStyle = 'rgba(0,0,0,.55)';
+      gctx.fillRect(0,0,gW,gH);
+      gctx.fillStyle = 'rgba(255,255,255,.95)';
+      gctx.font = `900 ${Math.max(18, Math.floor(gW*0.03))}px ui-serif, Georgia, serif`;
+      gctx.fillText('Tap hearts to pop them.', Math.floor(gW*0.08), Math.floor(gH*0.46));
+      gctx.font = `800 ${Math.max(14, Math.floor(gW*0.018))}px ui-serif, Georgia, serif`;
+      gctx.fillText('Combos raise the score. 45 seconds.', Math.floor(gW*0.08), Math.floor(gH*0.54));
+      gctx.restore();
+    }
+  }
+
+  function gameHitTest(px,py){
+    // px/py are in canvas pixel coords
+    for(let i=gHearts.length-1;i>=0;i--){
+      const h = gHearts[i];
+      const dx = px - h.x;
+      const dy = py - (h.y + h.s*0.55);
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if(d < h.s*0.65) return i;
+    }
+    return -1;
+  }
+
+  function bindGame(){
+    const startBtn = byId('gStart');
+    const pauseBtn = byId('gPause');
+    const resetBtn = byId('gReset');
+    if(startBtn) startBtn.onclick = () => startGame();
+    if(pauseBtn) pauseBtn.onclick = () => pauseGame();
+    if(resetBtn) resetBtn.onclick = () => resetGame();
+
+    if(gc){
+      gc.addEventListener('pointerdown', (e) => {
+        if(!gctx) return;
+
+        // map to canvas pixel coords
+        const r = gc.getBoundingClientRect();
+        const sx = gc.width / r.width;
+        const sy = gc.height / r.height;
+        const x = (e.clientX - r.left) * sx;
+        const y = (e.clientY - r.top) * sy;
+
+        if(!gRunning){
+          startGame();
+          return;
+        }
+        if(gPaused) return;
+
+        const idx = gameHitTest(x,y);
+        if(idx >= 0){
+          const h = gHearts[idx];
+          gHearts.splice(idx,1);
+
+          // score logic
+          gScore += (10 * gCombo);
+          gCombo = Math.min(12, gCombo + 1);
+
+          burst(h.x, h.y, h.hue);
+          popSound();
+          updateHud();
+        } else {
+          // miss lowers combo
+          gCombo = Math.max(1, gCombo - 1);
+          updateHud();
+        }
+      }, { passive:true });
+    }
+
+    window.addEventListener('resize', resizeGame);
+  }
+
+  // -----------------------
+  // MUSIC (local files)
+  // -----------------------
+  const audio = new Audio();
+  audio.preload = 'auto';
+  let currentTrack = 1;
+
+  function loadTrack(n){
+    currentTrack = n;
+    audio.src = `track${n}.mp3`;
+    const np = byId('nowPlaying');
+    if(np) np.textContent = `track${n}.mp3 (loaded)`;
+  }
+
+  function playMusic(){
+    const msg = byId('musicMsg');
+    if(!audio.src) loadTrack(1);
+    audio.play().then(() => {
+      if(byId('nowPlaying')) byId('nowPlaying').textContent = `track${currentTrack}.mp3 (playing)`;
+      if(msg) msg.textContent = '';
+    }).catch(() => {
+      if(msg) msg.textContent = 'Add track1.mp3/track2.mp3/track3.mp3 next to index.html, then try again.';
+    });
+  }
+  function pauseMusic(){
+    audio.pause();
+    if(byId('nowPlaying')) byId('nowPlaying').textContent = `track${currentTrack}.mp3 (paused)`;
+  }
+  function stopMusic(){
+    audio.pause();
+    audio.currentTime = 0;
+    if(byId('nowPlaying')) byId('nowPlaying').textContent = 'Stopped';
+  }
+
+  function bindMusic(){
+    document.addEventListener('click', (e) => {
+      const t = e.target && e.target.closest ? e.target.closest('[data-track]') : null;
+      if(t){
+        loadTrack(Number(t.getAttribute('data-track')));
+        confettiBurst(8);
+      }
+      const a = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+      if(a){
+        const act = a.getAttribute('data-action');
+        if(act === 'play') playMusic();
+        if(act === 'pause') pauseMusic();
+        if(act === 'stop') stopMusic();
+      }
+    }, true);
+  }
+
+  // -----------------------
+  // SECRET LETTER lock/unlock
+  // -----------------------
+  const SECRET_KEY='iiah_secret_unlocked_v2';
+  const PASSCODE='Iiah1225'; // change if you want
+
+  function renderSecret(){
+    const hint = byId('secretHint');
+    const row  = byId('passRow');
+    const letter = byId('secretLetter');
+    const pass = byId('passcode');
+    const unlockBtn = byId('unlockBtn');
+    const lockBtn = byId('lockBtn');
+
+    if(!hint || !row || !letter) return;
+
+    const unlocked = localStorage.getItem(SECRET_KEY) === '1';
+    if(unlocked){
+      hint.textContent = 'Unlocked. This one is only for you.';
+      row.style.display = 'none';
+      letter.style.display = 'block';
+    } else {
+      hint.textContent = 'Enter the passcode to unlock.';
+      row.style.display = 'flex';
+      letter.style.display = 'none';
+    }
+
+    if(unlockBtn){
+      unlockBtn.onclick = () => {
+        const v = (pass && pass.value ? pass.value : '').trim();
+        if(v === PASSCODE){
+          localStorage.setItem(SECRET_KEY,'1');
+          if(pass) pass.value='';
+          renderSecret();
+          confettiBurst(18);
+        } else {
+          hint.textContent = 'Wrong passcode. Try again.';
+        }
+      };
+    }
+    if(lockBtn){
+      lockBtn.onclick = () => {
+        localStorage.removeItem(SECRET_KEY);
+        renderSecret();
+      };
+    }
+  }
+
+  // -----------------------
+  // CONFETTI (simple, reliable)
+  // -----------------------
+  let conf = [];
+  function confettiBurst(n){
+    for(let i=0;i<n;i++){
+      conf.push({
+        x: Math.random()*fxW,
+        y: -20,
+        vx: rand(-0.8,0.8)*Math.min(devicePixelRatio,2),
+        vy: rand(1.8,3.2)*Math.min(devicePixelRatio,2),
+        r: rand(2.2,4.2)*Math.min(devicePixelRatio,2),
+        a: 1,
+        c: Math.random() < 0.5 ? 'rgba(231,183,95,.95)' : 'rgba(177,18,58,.95)'
+      });
+    }
+  }
+
+  function drawConfetti(){
+    if(!fxc || conf.length === 0) return;
+    conf.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.03;
+      p.a -= 0.008;
+      fxc.save();
+      fxc.globalAlpha = Math.max(0,p.a);
+      fxc.fillStyle = p.c;
+      fxc.beginPath();
+      fxc.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      fxc.fill();
+      fxc.restore();
+    });
+    conf = conf.filter(p => p.a > 0 && p.y < fxH + 40);
+  }
+
+  // Inject confetti into fxTick by wrapping it
+  const _fxTick = fxTick;
+  function fxTick2(t){
+    _fxTick(t);
+    // _fxTick already schedules next frame, so we can't call it directly in a loop.
+  }
+  // We'll instead draw confetti inside fxTick via monkey patch:
+  const _rafFx = () => {};
+  // (We already draw snow + lights each frame; add confetti there)
+  const _oldFxTick = fxTick;
+  function fxTick(t){
+    if(!fxc) return;
+
+    fxc.clearRect(0,0,fxW,fxH);
+
+    for(const s of snow){
+      s.y += s.v;
+      s.x += s.dx + Math.sin((t*0.001) + s.y*0.002) * (s.layer * 0.08);
+      if(s.y > fxH + 10){ s.y = -10; s.x = Math.random() * fxW; }
+      if(s.x < -10) s.x = fxW + 10;
+      if(s.x > fxW + 10) s.x = -10;
+
+      fxc.save();
+      fxc.globalAlpha = s.layer === 1 ? 0.35 : (s.layer === 2 ? 0.55 : 0.80);
+      fxc.fillStyle = 'rgba(255,255,255,.95)';
+      fxc.beginPath();
+      fxc.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      fxc.fill();
+      fxc.restore();
+    }
+
+    drawLights(t);
+    drawConfetti();
+
+    requestAnimationFrame(fxTick);
+  }
+
+  // -----------------------
+  // EVENT BINDINGS
+  // -----------------------
+  function bindCapsules(){
+    document.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('[data-cap-open]') : null;
+      if(!b) return;
+      const id = b.getAttribute('data-cap-open');
+      openCapsule(id);
+    }, true);
+  }
+
+  function escapeHtml(s){
+    return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // -----------------------
+  // BOOT
+  // -----------------------
+  document.addEventListener('DOMContentLoaded', () => {
+    fxResize();
+    requestAnimationFrame(fxTick);
+
+    initCard();
+    bindResolutionControls();
+    bindCapsules();
+    bindGame();
+    bindMusic();
+
+    const tap = byId('truthTap');
+    if(tap) tap.onclick = () => { addTruth(); confettiBurst(8); };
+
+    const cel = byId('celebrateNY');
+    if(cel) cel.onclick = () => celebrate();
+
+    // start page
+    const hash = (location.hash || '').replace('#','');
+    show(hash || 'home');
+    // render initial
+    renderResolutions();
+    renderCapsules();
+    renderSecret();
+    startNewYear();
+    resizeGame();
+  });
+
+  window.addEventListener('resize', () => {
+    fxResize();
+    renderMap();
+  });
+})();
+
+
+/* MUSIC_UPLOAD_V1 */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const audio = $('musicPlayer');
+  const file = $('musicFile');
+  const now = $('musicNow');
+  if (!audio || !file) return;
+
+  const setNow = (t) => { if (now) now.textContent = t; };
+
+  file.addEventListener('change', () => {
+    const f = file.files && file.files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    audio.src = url;
+    audio.currentTime = 0;
+    audio.play().then(() => setNow(`${f.name} (playing)`))
+      .catch(() => setNow(`${f.name} (loaded)`));
+  });
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-music]') : null;
+    if (!btn) return;
+    const act = btn.getAttribute('data-music');
+    if (act === 'play') {
+      audio.play().catch(() => {});
+      setNow((audio.src ? (audio.src.split('/').pop() || 'Audio') : 'Audio') + ' (playing)');
+    }
+    if (act === 'pause') {
+      audio.pause();
+      setNow((audio.src ? (audio.src.split('/').pop() || 'Audio') : 'Audio') + ' (paused)');
+    }
+    if (act === 'stop') {
+      audio.pause();
+      audio.currentTime = 0;
+      setNow('Stopped');
+    }
+  }, true);
+})();
